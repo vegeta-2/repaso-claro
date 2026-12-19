@@ -20,7 +20,10 @@ button, input, textarea { font: inherit; }
 button { cursor: pointer; }
 
 .app-shell { max-width: 1190px; min-width: 0; margin: 0 auto; padding: 0 34px 32px; }
-.topbar { height: 74px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e8ece6; }
+.topbar { position: relative; height: 74px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e8ece6; }
+.topbar::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 3px; background: linear-gradient(90deg, #2f725b 0 38%, #b64040 38% 68%, #d2a84d 68% 82%, #2f725b 82%); content: ''; }
+.holiday-banner { margin: 12px 0 0; padding: 9px 12px; border: 1px solid #e7d8c2; border-radius: 9px; color: #773d36; background: linear-gradient(100deg, #edf5ef, #fff8e9 52%, #fff0ef); font-size: 12px; font-weight: 700; text-align: center; }
+.holiday-banner span { margin: 0 5px; }
 .main-nav { display: flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 22px; }
 .nav-link { padding: 9px 12px; border-radius: 8px; color: #6b786f; text-decoration: none; font-size: 12px; font-weight: 700; }
 .nav-link:hover, .nav-link.active { color: #2f725b; background: #edf5ef; }
@@ -646,6 +649,12 @@ html[data-theme='oscuro'] .chart-legend .planned-key {
 
 html[data-theme='oscuro'] .local-label span {
   box-shadow: 0 0 0 3px #294333;
+}
+
+html[data-theme='oscuro'] .holiday-banner {
+  border-color: #5b4534;
+  color: #f0d7b6;
+  background: linear-gradient(100deg, #213329, #352f20 52%, #382421);
 }
 
 html[data-theme='oscuro'] .review-marker.planned {

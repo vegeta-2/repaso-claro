@@ -208,6 +208,10 @@ function App() {
         </div>
       </header>
 
+      <div className="holiday-banner">
+        <span aria-hidden="true">✨</span> ¡Felices fiestas! Un repaso a la vez. <span aria-hidden="true">🎄</span>
+      </div>
+
       {error && <div className="notice error-notice" role="alert">{error}</div>}
       {aviso && <div className="notice success-notice" role="status">{aviso}</div>}
       {recordatorioEnPantalla && (
