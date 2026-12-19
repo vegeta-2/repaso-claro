@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="800" y1="0" x2="800" y2="1100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#111b3b"/>
+      <stop offset=".58" stop-color="#35456f"/>
+      <stop offset="1" stop-color="#a9b5c7"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="matrix(0 620 -860 0 800 210)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8292bd" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#243457" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="snow" x1="800" y1="760" x2="800" y2="1100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e6edf5"/>
+      <stop offset="1" stop-color="#aebed0"/>
+    </linearGradient>
+    <g id="pine">
+      <path d="M0 235 75 110 34 119 106 18l72 101-41-9 75 125H0Z" fill="#152b37"/>
+      <path d="m75 110 31-92 32 92-24-9-39 9Zm-41 9 40-9 30 55-70-46Zm74 0 31-9 40 46-71-37Z" fill="#24443f"/>
+      <path d="m24 227 24-37h92l24 37H24Z" fill="#dbe6ed" fill-opacity=".92"/>
+      <path d="M100 229h12v73h-12z" fill="#392f30"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v1100H0z"/>
+  <path fill="url(#glow)" d="M0 0h1600v1100H0z"/>
+  <g fill="#f3f5fa" opacity=".85">
+    <circle cx="92" cy="126" r="2"/><circle cx="214" cy="78" r="2"/><circle cx="346" cy="180" r="1.5"/>
+    <circle cx="492" cy="96" r="2"/><circle cx="636" cy="150" r="1.5"/><circle cx="770" cy="72" r="2"/>
+    <circle cx="904" cy="165" r="1.5"/><circle cx="1038" cy="88" r="2"/><circle cx="1176" cy="151" r="2"/>
+    <circle cx="1326" cy="74" r="1.5"/><circle cx="1482" cy="162" r="2"/><circle cx="1550" cy="99" r="1.5"/>
+    <circle cx="176" cy="300" r="1.5"/><circle cx="430" cy="345" r="2"/><circle cx="1212" cy="324" r="1.5"/>
+    <circle cx="1450" cy="386" r="2"/><circle cx="101" cy="459" r="1.5"/><circle cx="1518" cy="520" r="1.5"/>
+  </g>
+  <circle cx="1300" cy="178" r="48" fill="#fff2cf" fill-opacity=".92"/>
+  <circle cx="1318" cy="163" r="47" fill="#39486d"/>
+  <g opacity=".95">
+    <use href="#pine" x="20" y="350"/>
+    <use href="#pine" x="132" y="530" transform="scale(1.2)"/>
+    <use href="#pine" x="960" y="325" transform="scale(1.45)"/>
+    <use href="#pine" x="1500" y="570"/>
+    <use href="#pine" x="1230" y="650" transform="scale(1.1)"/>
+  </g>
+  <g>
+    <path d="m1415 274 82 114h-164l82-114Z" fill="#174735"/>
+    <path d="m1415 354 111 145h-222l111-145Z" fill="#1b5944"/>
+    <path d="m1415 451 142 184h-284l142-184Z" fill="#20664b"/>
+    <path d="M1402 275h26v420h-26z" fill="#69432e"/>
+    <path d="m1415 246 15 28h-30l15-28Z" fill="#f8d26f"/>
+    <path d="M1344 409c45 26 96 26 142 0M1304 510c70 38 151 38 221 0M1268 621c92 44 201 44 295 0" stroke="#f0d47a" stroke-width="8" stroke-linecap="round"/>
+    <g fill="#d64b48" stroke="#ffe3a4" stroke-width="4">
+      <circle cx="1369" cy="384" r="11"/><circle cx="1454" cy="427" r="10"/><circle cx="1327" cy="497" r="12"/>
+      <circle cx="1504" cy="535" r="11"/><circle cx="1394" cy="578" r="10"/><circle cx="1463" cy="623" r="12"/>
+    </g>
+    <g fill="#ffdd73">
+      <circle cx="1434" cy="375" r="7"/><circle cx="1389" cy="463" r="7"/><circle cx="1473" cy="493" r="7"/>
+      <circle cx="1347" cy="568" r="7"/><circle cx="1500" cy="598" r="7"/>
+    </g>
+  </g>
+  <path d="M0 858c170-76 304-48 455 11 163 64 310 57 467 8 229-72 415-95 678 4v219H0V858Z" fill="url(#snow)"/>
+  <path d="M0 952c211-60 361-32 528 15 191 54 365 30 532-20 174-52 357-42 540 8v145H0V952Z" fill="#f4f7fb" fill-opacity=".82"/>
+</svg>

@@ -28,12 +28,45 @@ button { cursor: pointer; }
 .holiday-banner-text { white-space: nowrap; }
 .holiday-figures { word-spacing: 3px; }
 body::before, body::after { position: fixed; z-index: 15; inset: 0; pointer-events: none; content: ''; background-repeat: repeat; animation-timing-function: linear; animation-iteration-count: infinite; }
-body::before { opacity: .7; background-image: radial-gradient(2.5px 2.5px at 12% 18%, #b9cfdf 98%, transparent), radial-gradient(3px 3px at 58% 72%, #c4d6e3 98%, transparent), radial-gradient(2px 2px at 86% 34%, #b6cbda 98%, transparent); background-size: 100% 270px, 100% 340px, 100% 220px; animation-name: snow-fall; animation-duration: 11s; }
-body::after { opacity: .52; background-image: radial-gradient(4px 4px at 28% 62%, #d6e3ec 98%, transparent), radial-gradient(3.5px 3.5px at 76% 12%, #ccdae5 98%, transparent); background-size: 100% 390px, 100% 300px; animation-name: snow-fall-slow; animation-duration: 19s; }
-@keyframes snow-fall { to { background-position: 0 270px, 0 340px, 0 220px; } }
-@keyframes snow-fall-slow { to { background-position: 0 390px, 0 300px; } }
+body::before { opacity: .76; background-image: radial-gradient(2.5px 2.5px at 12% 18%, #d9e7f2 98%, transparent), radial-gradient(3px 3px at 58% 72%, #e5eef7 98%, transparent), radial-gradient(2px 2px at 86% 34%, #c8deed 98%, transparent), radial-gradient(2.5px 2.5px at 38% 55%, #eef4fa 98%, transparent), radial-gradient(3px 3px at 78% 84%, #d9e7f2 98%, transparent); background-size: 220px 270px, 280px 340px, 180px 220px, 320px 310px, 250px 190px; animation-name: snow-fall; animation-duration: 11s; }
+body::after { opacity: .64; background-image: radial-gradient(4px 4px at 28% 62%, #f5f8fc 98%, transparent), radial-gradient(3.5px 3.5px at 76% 12%, #e5eef7 98%, transparent), radial-gradient(2px 2px at 48% 86%, #d3e2ef 98%, transparent), radial-gradient(3px 3px at 92% 43%, #f1f6fb 98%, transparent); background-size: 350px 390px, 240px 300px, 180px 260px, 320px 230px; animation-name: snow-fall-slow; animation-duration: 19s; }
+@keyframes snow-fall { to { background-position: 0 270px, 0 340px, 0 220px, 0 310px, 0 190px; } }
+@keyframes snow-fall-slow { to { background-position: 0 390px, 0 300px, 0 260px, 0 230px; } }
 @keyframes holiday-lights { to { opacity: .65; filter: drop-shadow(0 0 5px #f4c968); } }
 @keyframes holiday-bob { to { transform: translateY(-4px) rotate(-4deg); } }
+body { background: #18243e url('/navidad.svg') center 54% / cover fixed no-repeat; }
+.app-shell { max-width: 1260px; }
+.topbar { height: 66px; margin-top: 10px; padding: 0 18px; border: 1px solid rgba(255,255,255,.62); border-radius: 18px; background: rgba(255,252,246,.96); box-shadow: 0 8px 24px rgba(9,18,37,.24); }
+.holiday-banner { border-color: rgba(255,255,255,.72); background: rgba(255,250,239,.94); box-shadow: 0 7px 22px rgba(10,20,41,.2); }
+.daily-welcome { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 250px; align-items: center; gap: 20px; max-width: none; margin: 20px 0 22px; padding: 20px 25px; overflow: visible; border: 7px solid #633719; border-radius: 12px; color: #fffaf0; background: repeating-linear-gradient(2deg, transparent 0 15px, rgba(47,20,8,.13) 16px 19px), linear-gradient(110deg, #6c351b, #a66331 48%, #69351e); box-shadow: inset 0 0 0 2px rgba(235,186,112,.35), 0 12px 24px rgba(5,13,31,.36); }
+.daily-welcome > div { max-width: 760px; }
+.daily-welcome::before { position: absolute; top: -17px; right: 12px; left: 12px; overflow: hidden; color: #f7fbff; content: '❄   ❄    ❄   ❄    ❄   ❄    ❄   ❄    ❄'; font-size: 22px; letter-spacing: 12px; white-space: nowrap; text-shadow: 0 2px 3px #9caabd; }
+.daily-welcome::after { align-self: center; justify-self: center; width: 230px; padding: 22px 14px; border: 5px solid #593318; border-radius: 8px; color: #572611; background: repeating-linear-gradient(2deg, #bd7840 0 17px, #a96632 18px 22px); box-shadow: 0 6px 12px rgba(28,12,5,.3); content: '¡Tú puedes!  ♥'; font-size: 24px; font-weight: 800; text-align: center; transform: rotate(3deg); }
+.daily-welcome h1 { color: #fffaf0; text-shadow: 0 2px 4px rgba(31,13,4,.5); }
+.daily-welcome h1 span { color: #ffd85b; }
+.daily-welcome .eyebrow { color: #ffe4ba; }
+.daily-welcome .welcome-copy { color: #fff7e8; }
+.agenda-panel, .daily-reminders { position: relative; border-color: rgba(255,255,255,.82); border-radius: 20px; background: rgba(255,251,246,.97); box-shadow: 0 12px 28px rgba(7,15,34,.3); }
+.agenda-panel::before, .daily-reminders::before { position: absolute; top: -9px; right: 14px; left: 14px; height: 17px; border-radius: 50%; background: radial-gradient(ellipse at center, #fff 0 55%, transparent 58%) 0 0 / 58px 17px repeat-x; content: ''; }
+.agenda-panel .panel-heading h2, .daily-reminders .panel-heading h2 { color: #23322c; }
+html[data-theme='oscuro'] body { background-color: #111a31; }
+html[data-theme='oscuro'] .topbar { border-color: #65708b; background: rgba(22,31,53,.95); }
+html[data-theme='oscuro'] .holiday-banner { border-color: #56617b; background: rgba(24,34,57,.95); }
+html[data-theme='oscuro'] .app-shell .daily-welcome { color: #fffaf0; }
+html[data-theme='oscuro'] .app-shell .agenda-panel,
+html[data-theme='oscuro'] .app-shell .daily-reminders { border-color: #526079; background: rgba(27,39,59,.97); }
+html[data-theme='oscuro'] .app-shell .agenda-panel .panel-heading h2,
+html[data-theme='oscuro'] .app-shell .daily-reminders .panel-heading h2 { color: #e7eee9; }
+@media (max-width: 760px) {
+  .daily-welcome { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 21px 17px; }
+  .daily-welcome::after { justify-self: end; width: 190px; padding: 13px 10px; font-size: 19px; }
+}
+@media (max-width: 420px) {
+  .daily-welcome { margin: 18px 0; padding: 18px 12px; border-width: 5px; }
+  .daily-welcome::before { top: -15px; font-size: 17px; letter-spacing: 5px; }
+  .holiday-banner-text { white-space: normal; }
+  body { background-attachment: scroll; }
+}
 .main-nav { display: flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 22px; }
 .nav-link { padding: 9px 12px; border-radius: 8px; color: #6b786f; text-decoration: none; font-size: 12px; font-weight: 700; }
 .nav-link:hover, .nav-link.active { color: #2f725b; background: #edf5ef; }
