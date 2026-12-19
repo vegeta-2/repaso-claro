@@ -1,0 +1,10 @@
+**/node_modules/
+**/target/
+**/dist/
+**/.idea/
+**/*.iml
+**/.env
+**/.env.*
+!**/.env.example
+**/application-local.properties
+.DS_Store
