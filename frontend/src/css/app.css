@@ -2,6 +2,7 @@
   font-family: 'Segoe UI', Arial, sans-serif;
   color: #23322c;
   background: #f5f7f3;
+  color-scheme: light;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -32,6 +33,10 @@ button { cursor: pointer; }
 .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; background: #e3f0e9; color: var(--green); border-radius: 11px; font-size: 19px; }
 .local-label { display: flex; align-items: center; gap: 8px; color: #65756d; font-size: 12px; }
 .local-label span { width: 7px; height: 7px; border-radius: 50%; background: #4a9a70; box-shadow: 0 0 0 3px #e1efe5; }
+.header-tools { display: flex; align-items: center; gap: 10px; }
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 7px 10px; border: 1px solid #d7e7dc; border-radius: 8px; color: #42735a; background: #f5faf6; font-size: 11px; font-weight: 700; }
+.theme-toggle:hover { background: #eaf4ed; }
+.theme-toggle > span:first-child { font-size: 16px; line-height: 1; }
 
 .welcome { display: flex; justify-content: space-between; align-items: center; gap: 30px; padding: 42px 0 29px; }
 .eyebrow { margin: 0 0 9px; color: #648276; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
@@ -463,11 +468,188 @@ input::placeholder, textarea::placeholder { color: #a4ada7; }
   .topbar { height: auto; min-height: 74px; flex-wrap: wrap; gap: 8px; padding: 10px 0; }
   .main-nav { order: 3; width: 100%; margin: 0; }
   .nav-link { display: flex; flex: 1; align-items: center; justify-content: center; min-width: 0; padding: 8px 6px; text-align: center; overflow-wrap: anywhere; }
-  .local-label { margin-left: auto; font-size: 11px; }
+  .header-tools { margin-left: auto; gap: 6px; }
+  .local-label { font-size: 11px; }
+  .theme-toggle { min-width: 44px; min-height: 44px; padding: 7px; }
+  .theme-toggle-label { display: none; }
   .daily-layout { grid-template-columns: 1fr; }
   .daily-reminders { position: static; }
   .curve-details { grid-template-columns: 1fr; }
   .notice { overflow-wrap: anywhere; }
+}
+
+html[data-theme='oscuro'] {
+  color-scheme: dark;
+  background: #111914;
+  --ink: #e7eee9;
+  --muted: #a4b2a9;
+  --green: #8bc7a0;
+  --green-dark: #a2d8b3;
+  --line: #33443a;
+  --paper: #1b2720;
+  --dark-surface: #202e26;
+  --dark-surface-soft: #24352b;
+  --dark-border: #3a4d40;
+  --dark-muted: #a4b2a9;
+}
+
+html[data-theme='oscuro'] body {
+  color: var(--ink);
+  background: #111914;
+}
+
+html[data-theme='oscuro'] .app-shell {
+  color: var(--ink);
+}
+
+html[data-theme='oscuro'] .app-shell * {
+  color: var(--ink);
+  border-color: var(--dark-border);
+}
+
+html[data-theme='oscuro'] .app-shell :where(
+  .welcome-note, .daily-reminder, .summary-card, .panel, .activity-form,
+  .agenda-list li, .all-review-row, .today-review-item, .topic-review-card,
+  .review-card, .grouped-course, .grouped-topic-link, .scheduled-row,
+  .completed-history, .active-review, .agenda-progress, .progress-stat,
+  .curve-details div, .activity-check, .review-checkbox-button, .progress-track,
+  .date-arrow, .answer-button, .button-outline, .small-action,
+  .theme-toggle, .chart-wrap, .motivation-panel, .agenda-empty,
+  .agenda-date-bar, .brand-mark, .course-dot, .summary-icon, .add-icon, .count-pill,
+  .due-pill, .retention-pill, .recurrence-tag, .status-label,
+  .timeline-status, .agenda-error, .agenda-success, .error-notice,
+  .success-notice, .agenda-warning, .course-choice:hover,
+  .course-choice.selected, .delete-course:hover, .drag-handle:hover,
+  .drag-handle:focus-visible, .activity-reorder-buttons button:hover:not(:disabled),
+  .button-primary, .activity-item.completed .activity-check,
+  .review-check, .delete-activity:hover, .edit-course:hover,
+  .nav-link:hover, .nav-link.active, .grouped-topic-link:hover,
+  .answer-button:hover:not(:disabled), .review-checkbox-button:hover:not(:disabled),
+  .review-checkbox-button.checked, .scheduled-row.is-completed
+) {
+  background-color: var(--dark-surface);
+}
+
+html[data-theme='oscuro'] .app-shell :where(
+  input, textarea, select, .agenda-date-label input, .chart-controls select,
+  .curve-topic-select select, .timeline-toolbar select
+) {
+  color: var(--ink);
+  border-color: var(--dark-border);
+  background-color: #141e18;
+}
+
+html[data-theme='oscuro'] .app-shell :where(
+  .nav-link:hover, .nav-link.active, .course-choice:hover, .course-choice.selected,
+  .button-outline, .button-outline:hover, .small-action, .small-action:hover,
+  .theme-toggle, .theme-toggle:hover, .count-pill, .due-pill, .retention-pill,
+  .recurrence-tag, .status-label, .timeline-status, .agenda-success,
+  .success-notice, .daily-reminder, .summary-icon, .add-icon, .course-dot,
+  .review-check, .activity-item.completed .activity-check,
+  .scheduled-row.is-completed, .review-checkbox-button.checked
+) {
+  background-color: #23392c;
+}
+
+html[data-theme='oscuro'] .app-shell :where(
+  .local-label, .eyebrow, .welcome-copy, .welcome-note p, .summary-card div span,
+  .sidebar-tip, .reminder-help, .notes-field span, .activity-form label span,
+  .voice-help, .activity-actions label, .agenda-block-heading > span,
+  .agenda-empty, .activity-item.completed .agenda-item-copy strong,
+  .agenda-item-copy > span, .revealed-notes, .topic-card-heading p,
+  .scheduled-row span, .completed-history span, .progress-stat span,
+  .timeline-hint, .regenerate-help, .all-review-details time,
+  .today-review-copy > span:not(.timeline-status), .grouped-course-count,
+  .grouped-topic-link small, .review-meta, .review-count, .topic-notes,
+  .empty-state p, .empty-copy, .muted, .upcoming-date, .footer-note,
+  .curve-disclaimer, .curve-empty, .curve-details span, .motivation-number span,
+  .motivation-panel > p, .next-milestones span
+) {
+  color: var(--dark-muted);
+}
+
+html[data-theme='oscuro'] .app-shell :where(
+  .button-primary, .selected .course-dot, .review-checkbox-button.checked
+) {
+  color: #102017;
+  background-color: var(--green);
+}
+
+html[data-theme='oscuro'] .app-shell :where(
+  .error-notice, .agenda-error, .danger-action, .delete-course:hover,
+  .delete-activity:hover, .timeline-status.vencida
+) {
+  color: #ffc1ba;
+  border-color: #71443e;
+  background-color: #382421;
+}
+
+html[data-theme='oscuro'] .app-shell :where(
+  .agenda-warning, .timeline-status.hoy, .status-label.late
+) {
+  color: #f2d89e;
+  border-color: #665531;
+  background-color: #352f20;
+}
+
+html[data-theme='oscuro'] .app-shell :where(
+  .timeline-status.hecha, .status-label, .recurrence-tag
+) {
+  color: #a8dbb8;
+}
+
+html[data-theme='oscuro'] .app-shell :where(
+  .button-primary:hover, .selected .course-dot, .progress-track span
+) {
+  background-color: var(--green-dark);
+}
+
+html[data-theme='oscuro'] input::placeholder,
+html[data-theme='oscuro'] textarea::placeholder {
+  color: #91a197;
+}
+
+html[data-theme='oscuro'] input:focus,
+html[data-theme='oscuro'] textarea:focus,
+html[data-theme='oscuro'] select:focus {
+  border-color: #78b58d;
+  box-shadow: 0 0 0 3px #294333;
+}
+
+html[data-theme='oscuro'] .chart-grid {
+  stroke: #34463b;
+}
+
+html[data-theme='oscuro'] .chart-label {
+  fill: #b2beb6;
+}
+
+html[data-theme='oscuro'] .today-chart-label {
+  fill: #e8bc83;
+}
+
+html[data-theme='oscuro'] .course-average-line {
+  stroke: #b6c8bc;
+}
+
+html[data-theme='oscuro'] .today-dot {
+  stroke: #1b2720;
+}
+
+html[data-theme='oscuro'] .chart-legend .average-key {
+  background: #b6c8bc;
+}
+
+html[data-theme='oscuro'] .chart-legend .planned-key {
+  background: #1b2720;
+}
+
+html[data-theme='oscuro'] .local-label span {
+  box-shadow: 0 0 0 3px #294333;
+}
+
+html[data-theme='oscuro'] .review-marker.planned {
+  fill: #1b2720;
 }
 
 @media (max-width: 420px) {

@@ -19,6 +19,7 @@ import {
   crearContextoSonido,
   reproducirSonidoRecordatorio,
 } from './sonidoRecordatorio'
+import { guardarTema, leerTema } from './tema'
 
 function App() {
   const ubicacion = useLocation()
@@ -29,7 +30,12 @@ function App() {
   const [aviso, setAviso] = useState('')
   const [recordatorioEnPantalla, setRecordatorioEnPantalla] = useState(null)
   const [preferencias, setPreferencias] = useState(() => leerPreferencias())
+  const [tema, setTema] = useState(() => leerTema())
   const contextoSonido = useRef(null)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = tema
+  }, [tema])
 
   useEffect(() => {
     let vigente = true
@@ -56,6 +62,14 @@ function App() {
     const guardadas = guardarPreferencias(siguientes)
     setPreferencias(siguientes)
     if (!guardadas) setAviso('El navegador no pudo guardar estas preferencias en este equipo.')
+  }
+
+  function alternarTema() {
+    const siguiente = tema === 'oscuro' ? 'claro' : 'oscuro'
+    setTema(siguiente)
+    if (!guardarTema(siguiente)) {
+      setAviso('No se pudo guardar el tema en este equipo; el cambio se mantiene mientras uses esta página.')
+    }
   }
 
   function obtenerContextoSonido() {
@@ -178,7 +192,20 @@ function App() {
             Cursos y repasos
           </NavLink>
         </nav>
-        <span className="local-label"><span /> Guardado en tu equipo</span>
+        <div className="header-tools">
+          <span className="local-label"><span /> Guardado en tu equipo</span>
+          <button
+            aria-label={tema === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            aria-pressed={tema === 'oscuro'}
+            className="theme-toggle"
+            onClick={alternarTema}
+            title={tema === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            type="button"
+          >
+            <span aria-hidden="true">{tema === 'oscuro' ? '☀' : '☾'}</span>
+            <span className="theme-toggle-label">{tema === 'oscuro' ? 'Modo claro' : 'Modo oscuro'}</span>
+          </button>
+        </div>
       </header>
 
       {error && <div className="notice error-notice" role="alert">{error}</div>}
