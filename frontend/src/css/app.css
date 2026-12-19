@@ -175,9 +175,18 @@ input::placeholder, textarea::placeholder { color: #a4ada7; }
 @media (max-width: 700px) {
   .activity-fields { grid-template-columns: 1fr 1fr; }
   .activity-voice-field { grid-template-columns: 1fr; }
-  .agenda-list li.activity-item { flex-wrap: wrap; }
-  .agenda-item-copy { flex-basis: calc(100% - 130px); }
-  .activity-actions { width: 100%; justify-content: flex-start; padding-left: 35px; }
+  .agenda-list li.activity-item {
+    display: grid;
+    grid-template-columns: 44px 44px 44px minmax(0, 1fr) 44px;
+    align-items: start;
+    gap: 6px;
+  }
+  .agenda-item-copy { grid-column: 1 / -1; grid-row: 2; min-width: 0; padding: 3px 2px; }
+  .activity-actions { grid-column: 1 / -1; grid-row: 3; width: 100%; justify-content: flex-start; padding-left: 0; }
+  .activity-actions input { max-width: 150px; font-size: 16px; }
+  .activity-actions .small-action { min-height: 44px; padding: 9px 10px; font-size: 12px; white-space: normal; }
+  .agenda-item-copy strong { font-size: 14px; }
+  .agenda-item-copy > span { font-size: 12px; }
 }
 .learning-note { color: #55665a; }
 .learning-note summary { color: #3e6650; cursor: pointer; font-size: 11px; font-weight: 700; }
@@ -369,12 +378,19 @@ input::placeholder, textarea::placeholder { color: #a4ada7; }
   .app-shell { padding-right: max(14px, env(safe-area-inset-right)); padding-left: max(14px, env(safe-area-inset-left)); padding-bottom: max(28px, env(safe-area-inset-bottom)); }
   .welcome { align-items: flex-start; flex-direction: column; padding-top: 32px; }
   .welcome-note { width: 100%; }
+  .welcome-note p { font-size: 13px; line-height: 1.6; }
+  .welcome-copy { font-size: 15px; line-height: 1.55; }
+  .eyebrow { font-size: 11px; }
   .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .summary-card { min-height: 67px; padding: 11px 14px; }
+  .summary-card { min-height: 76px; padding: 11px 12px; }
+  .summary-card strong { font-size: 21px; }
+  .summary-card div span { font-size: 12px; line-height: 1.4; }
+  .summary-icon { width: 34px; height: 34px; flex: 0 0 auto; }
   .workspace-grid { grid-template-columns: 1fr; }
   .topic-form, .activity-fields { grid-template-columns: minmax(0, 1fr); }
   .topic-form .notes-field { grid-column: auto; }
-  .panel { min-width: 0; padding: 16px; }
+  .panel { min-width: 0; padding: 18px; }
+  .panel-heading h2 { font-size: 19px; }
   .workspace-grid, .daily-layout, .sidebar, .main-column { min-width: 0; }
   input, textarea, select { min-height: 44px; font-size: 16px; }
   textarea { min-height: 88px; }
@@ -382,26 +398,56 @@ input::placeholder, textarea::placeholder { color: #a4ada7; }
   .button, .small-action { padding: 10px 12px; }
   .course-list li { min-height: 44px; }
   .course-choice { min-height: 44px; padding-left: 8px; }
+  .course-name { font-size: 14px; }
+  .course-dot { width: 32px; height: 32px; font-size: 14px; }
   .edit-course, .delete-course { width: 44px; height: 44px; }
   .delete-course { right: 0; }
   .edit-course { right: 44px; }
   .course-choice { padding-right: 88px; }
   .activity-form { padding: 12px; }
+  .activity-form label { font-size: 13px; }
   .activity-voice-field { grid-template-columns: minmax(0, 1fr); }
   .activity-form .button { justify-self: stretch; }
+  .agenda-block-heading h3 { font-size: 14px; }
+  .agenda-block-heading > span { font-size: 11px; text-align: right; }
+  .agenda-empty { font-size: 13px; }
   .agenda-list li { align-items: flex-start; min-width: 0; }
+  .agenda-list li.activity-item { padding: 10px; }
   .activity-check { width: 44px; height: 44px; }
   .drag-handle { width: 44px; height: 44px; }
   .activity-reorder-buttons button { width: 44px; height: 22px; }
   .delete-activity { width: 44px; min-width: 44px; height: 44px; }
   .activity-actions { gap: 8px; }
-  .activity-actions .small-action { min-height: 44px; padding: 9px 10px; font-size: 11px; }
+  .activity-actions .small-action { min-height: 44px; padding: 9px 10px; font-size: 12px; }
+  .activity-actions label { font-size: 12px; }
   .chart-wrap svg { min-height: 190px; }
   .chart-label, .today-chart-label { font-size: 20px; }
   .chart-controls select, .curve-topic-select select { min-height: 44px; max-width: 100%; }
+  .chart-controls label { font-size: 12px; }
+  .chart-controls select { min-width: 0; width: 100%; font-size: 16px; }
   .topic-card-heading { flex-wrap: wrap; }
+  .topic-card-heading h3 { font-size: 16px; }
+  .topic-card-heading p { font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
   .topic-card-actions { flex-wrap: wrap; }
+  .topic-card-actions .small-action { font-size: 12px; }
   .today-review-check { min-height: 44px; }
+  .today-review-copy strong { font-size: 14px; }
+  .today-review-copy > span:not(.timeline-status) { font-size: 12px; }
+  .all-review-details strong { font-size: 12px; }
+  .all-review-details > span { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+  .all-review-details time { font-size: 12px; }
+  .scheduled-row strong { font-size: 12px; }
+  .scheduled-row span { font-size: 11px; }
+  .scheduled-row input[type="datetime-local"] { font-size: 16px; }
+  .review-card h3 { font-size: 16px; }
+  .review-meta, .topic-notes, .question-label { font-size: 12px; }
+  .answer-button { min-height: 44px; padding: 10px 12px; font-size: 12px; }
+  .empty-copy, .empty-state p, .muted { font-size: 13px; }
+  .upcoming-name, .upcoming-date { font-size: 12px; }
+  .reminder-help { font-size: 12px; }
+  .timeline-toolbar { align-items: flex-start; flex-wrap: wrap; }
+  .timeline-toolbar > div > strong, .timeline-toolbar label { font-size: 12px; }
+  .timeline-toolbar select { min-height: 44px; font-size: 16px; }
   .agenda-heading { align-items: flex-start; }
   .agenda-heading .button { padding: 8px 10px; font-size: 11px; }
   .agenda-date-bar { flex-wrap: wrap; }
@@ -425,23 +471,30 @@ input::placeholder, textarea::placeholder { color: #a4ada7; }
 @media (max-width: 420px) {
   .app-shell { padding-right: max(10px, env(safe-area-inset-right)); padding-left: max(10px, env(safe-area-inset-left)); }
   .topbar { min-height: 0; }
-  .brand { gap: 7px; font-size: 16px; }
-  .brand-mark { width: 32px; height: 32px; }
-  .local-label { max-width: 125px; font-size: 10px; }
-  .panel { padding: 12px; }
+  .brand { gap: 7px; font-size: 15px; }
+  .brand-mark { width: 30px; height: 30px; }
+  .local-label { max-width: none; font-size: 10px; white-space: nowrap; }
+  .panel { padding: 14px; }
   .panel-heading { align-items: flex-start; }
   .panel-heading h2 { font-size: 17px; }
   .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .summary-card { gap: 8px; padding: 9px; }
+  .summary-card { gap: 8px; padding: 10px; }
   .summary-icon { width: 30px; height: 30px; flex: 0 0 auto; }
-  .summary-card strong { font-size: 18px; }
-  .summary-card div span { font-size: 10px; }
+  .summary-card strong { font-size: 20px; }
+  .summary-card div span { font-size: 11px; }
   .agenda-date-label { flex-wrap: wrap; }
   .agenda-date-label input { max-width: 100%; }
   .scheduled-row { grid-template-columns: 44px minmax(0, 1fr) auto; padding: 6px; }
-  .scheduled-row strong { font-size: 11px; }
-  .scheduled-row span { font-size: 10px; }
+  .scheduled-row strong { font-size: 12px; }
+  .scheduled-row span { font-size: 11px; }
+  .course-progress-bars { gap: 6px; }
+  .progress-stat { padding: 8px 6px; }
+  .progress-stat span { font-size: 10px; }
   .chart-wrap svg { min-height: 170px; }
   .curve-details div { min-width: 0; overflow-wrap: anywhere; }
   .answer-buttons { display: grid; grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 360px) {
+  .summary-grid { grid-template-columns: 1fr; }
 }
