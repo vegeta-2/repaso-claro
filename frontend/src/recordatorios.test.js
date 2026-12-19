@@ -41,6 +41,7 @@ test('recupera preferencias válidas y conserva valores seguros ante datos daña
     hora: '07:30',
     repasos: true,
     actividades: true,
+    sonido: true,
   })
   guardarPreferencias({ ...leerPreferencias(storage), actividades: false }, storage)
   assert.equal(leerPreferencias(storage).actividades, false)

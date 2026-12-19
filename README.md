@@ -226,6 +226,12 @@ pueden programar cuando cierras la página o el navegador. Para avisos con la ap
 cerrada se necesita un servicio push y un servidor activo, que este proyecto
 todavía no configura.
 
+Puedes activar el sonido y pulsar **Probar sonido** desde el teléfono. El
+navegador puede pedir que pruebes el sonido en cada sesión. El tono solo puede
+sonar mientras la página está abierta y el navegador permite reproducir audio.
+El sonido del aviso del sistema depende también del volumen, el modo silencio y
+los ajustes de notificaciones del teléfono; la página no puede forzarlo.
+
 Las preferencias de avisos se guardan en el navegador de este equipo. Los
 cursos, temas y actividades se guardan en la base de datos MySQL local.
 

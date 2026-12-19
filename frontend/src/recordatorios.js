@@ -3,6 +3,7 @@ export const PREFERENCIAS_INICIALES = {
   hora: '18:00',
   repasos: true,
   actividades: true,
+  sonido: true,
 }
 
 export function fechaClave(fecha = new Date()) {
@@ -30,6 +31,9 @@ export function leerPreferencias(storage) {
       actividades: typeof guardadas.actividades === 'boolean'
         ? guardadas.actividades
         : PREFERENCIAS_INICIALES.actividades,
+      sonido: typeof guardadas.sonido === 'boolean'
+        ? guardadas.sonido
+        : PREFERENCIAS_INICIALES.sonido,
     }
   } catch {
     return { ...PREFERENCIAS_INICIALES }

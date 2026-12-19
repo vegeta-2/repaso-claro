@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import Agenda from './Agenda'
 import CursosRepasos from './CursosRepasos'
@@ -14,6 +14,11 @@ import {
   leerPreferencias,
   tareasParaVista,
 } from './recordatorios'
+import {
+  activarContextoSonido,
+  crearContextoSonido,
+  reproducirSonidoRecordatorio,
+} from './sonidoRecordatorio'
 
 function App() {
   const ubicacion = useLocation()
@@ -24,6 +29,7 @@ function App() {
   const [aviso, setAviso] = useState('')
   const [recordatorioEnPantalla, setRecordatorioEnPantalla] = useState(null)
   const [preferencias, setPreferencias] = useState(() => leerPreferencias())
+  const contextoSonido = useRef(null)
 
   useEffect(() => {
     let vigente = true
@@ -52,7 +58,32 @@ function App() {
     if (!guardadas) setAviso('El navegador no pudo guardar estas preferencias en este equipo.')
   }
 
+  function obtenerContextoSonido() {
+    if (!contextoSonido.current) contextoSonido.current = crearContextoSonido(window)
+    return contextoSonido.current
+  }
+
+  async function probarSonido() {
+    const contexto = obtenerContextoSonido()
+    if (!await activarContextoSonido(contexto) || !reproducirSonidoRecordatorio(contexto)) {
+      setAviso('No se pudo reproducir el sonido. Revisa el volumen y los ajustes de sonido del teléfono.')
+      return
+    }
+    setAviso('Sonido de prueba. Si no lo oyes, revisa el volumen y el modo silencio del teléfono.')
+  }
+
+  async function cambiarSonido(activado) {
+    if (activado && !await activarContextoSonido(obtenerContextoSonido())) {
+      setAviso('Este navegador no pudo activar el sonido. Prueba el botón de sonido o revisa los ajustes del teléfono.')
+      return
+    }
+    cambiarPreferencias({ sonido: activado })
+  }
+
   async function activarRecordatorios() {
+    if (preferencias.sonido) {
+      await activarContextoSonido(obtenerContextoSonido())
+    }
     let permiso = 'unsupported'
     if (typeof Notification !== 'undefined' && window.isSecureContext) {
       try {
@@ -117,6 +148,9 @@ function App() {
       })
       if (!mensaje) return
       setRecordatorioEnPantalla(mensaje)
+      if (preferencias.sonido && !reproducirSonidoRecordatorio(contextoSonido.current)) {
+        setAviso('El recordatorio llegó, pero el teléfono bloqueó el sonido. Pulsa “Probar sonido” y revisa el volumen.')
+      }
       try {
         window.localStorage.setItem('repasoclaro.ultimo-aviso', hoy)
       } catch {
@@ -177,10 +211,17 @@ function App() {
                   <label className="reminder-time-label">Avisar a esta hora
                     <input onChange={(evento) => cambiarPreferencias({ hora: evento.target.value })} type="time" value={preferencias.hora} />
                   </label>
+                  <label className="preference-check">
+                    <input checked={preferencias.sonido} onChange={(evento) => void cambiarSonido(evento.target.checked)} type="checkbox" />
+                    Sonar cuando llegue el recordatorio
+                  </label>
+                  <button className="button button-outline reminder-test" disabled={!preferencias.sonido} onClick={() => void probarSonido()} type="button">
+                    Probar sonido
+                  </button>
                   <button className={`button ${preferencias.activados ? 'button-outline' : 'button-primary'} reminder-toggle`} onClick={() => preferencias.activados ? cambiarPreferencias({ activados: false, repasos: false }) : activarRecordatorios()} type="button">
                     {preferencias.activados ? 'Pausar recordatorios' : 'Activar recordatorios'}
                   </button>
-                  <p className="reminder-help">Solo se avisarán las actividades pendientes mientras esta página esté abierta.</p>
+                  <p className="reminder-help">Pulsa “Probar sonido” una vez en este teléfono. Los avisos y el sonido automático funcionan mientras esta página esté abierta; el volumen y el modo silencio dependen del teléfono.</p>
                 </aside>
               </div>
             </section>
