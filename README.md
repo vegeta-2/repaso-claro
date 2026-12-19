@@ -56,6 +56,28 @@ npm run dev
 
 Abre la dirección que muestra Vite, normalmente `http://localhost:5173`.
 
+## Publicar solo el frontend en Vercel
+
+El frontend está preparado con `frontend/vercel.json`: compila con Vite y
+redirige las rutas de la app, como `/cursos` y `/planificacion`, a su página
+principal. Para crear o conectar el proyecto en Vercel:
+
+1. Inicia sesión en Vercel y elige **Add New → Project**.
+2. Importa el repositorio GitHub `vegeta-2/repaso-claro`.
+3. En **Root Directory**, elige `frontend`.
+4. Comprueba que **Build Command** sea `npm run build` y **Output Directory**
+   sea `dist`. El archivo `vercel.json` de esa carpeta ya contiene estos valores.
+5. Si el backend se publica más adelante, añade `VITE_API_URL` en **Environment
+   Variables** con la dirección base de ese backend, sin `/` al final, y vuelve
+   a publicar. Vite incorpora esta variable al compilar.
+
+Esta configuración solo publica archivos del navegador. La API sigue usando
+el backend local `http://localhost:8081` si `VITE_API_URL` no está configurada.
+En un sitio público, `localhost` apunta al dispositivo de cada visitante; por
+eso guardar y cargar datos no funcionará para ellos hasta que exista un backend
+accesible desde internet y se configure `VITE_API_URL`. Este proyecto no publica
+ni configura el backend ni una base de datos en la nube.
+
 ## Las dos páginas
 
 - **Planificación diaria:** elige una fecha, agrega actividades, márcalas como
