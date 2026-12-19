@@ -75,8 +75,44 @@ Esta configuración solo publica archivos del navegador. La API sigue usando
 el backend local `http://localhost:8081` si `VITE_API_URL` no está configurada.
 En un sitio público, `localhost` apunta al dispositivo de cada visitante; por
 eso guardar y cargar datos no funcionará para ellos hasta que exista un backend
-accesible desde internet y se configure `VITE_API_URL`. Este proyecto no publica
-ni configura el backend ni una base de datos en la nube.
+accesible desde internet y se configure `VITE_API_URL`. Consulta la sección de
+Render para configurar el backend.
+
+## Publicar el backend en Render
+
+El backend usa Docker y MySQL. En Render crea un **Web Service** conectado a
+`vegeta-2/repaso-claro` con estos valores:
+
+1. **Branch:** `main`.
+2. **Runtime:** `Docker`.
+3. **Root Directory:** `backend`.
+4. **Dockerfile Path:** `Dockerfile`.
+
+En **Environment**, configura `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` y
+`CORS_ALLOWED_ORIGINS`. Usa los datos de conexión de tu proveedor de MySQL.
+Para TiDB Cloud, `DB_URL` tiene este formato:
+
+```text
+jdbc:mysql://HOST:4000/organizador_repasos?sslMode=VERIFY_IDENTITY&sslCA=/etc/secrets/tidb-ca.pem
+```
+
+Reemplaza `HOST` por el host que muestra TiDB. Descarga el certificado CA de
+TiDB y agrégalo en Render, en **Environment → Secret Files**, con la ruta
+`/etc/secrets/tidb-ca.pem`. El nombre de usuario y la contraseña van en
+`DB_USERNAME` y `DB_PASSWORD`; no los guardes en el repositorio ni los compartas.
+
+Configura `CORS_ALLOWED_ORIGINS` con el origen exacto del frontend, sin ruta ni
+barra al final, por ejemplo `https://repaso-claro.vercel.app`. También puedes
+añadir más orígenes separados por comas. No uses `*`. Render configura `PORT`
+automáticamente; no hace falta agregarlo.
+
+En TiDB, permite las IP de salida que Render muestra para el servicio. No abras
+la base a todas las IP. Si eliges el plan gratuito de Render, el servicio puede
+suspenderse cuando no se usa y tardar unos segundos en responder al volver.
+
+Una vez publicado el backend, agrega en Vercel la variable `VITE_API_URL` con la
+URL base del servicio Render, sin `/` al final, y vuelve a publicar el frontend.
+La URL pública de la API no debe incluir `/api`.
 
 ## Las dos páginas
 

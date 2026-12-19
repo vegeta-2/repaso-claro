@@ -41,7 +41,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 		"spring.datasource.username=sa",
 		"spring.datasource.password=",
 		"spring.jpa.hibernate.ddl-auto=create-drop",
-		"spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect"
+		"spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
+		"CORS_ALLOWED_ORIGINS=https://repaso-claro.vercel.app, https://preview.repaso-claro.example"
 })
 class BackendApplicationTests {
 
@@ -317,6 +318,36 @@ class BackendApplicationTests {
 		Assertions.assertEquals("http://[::1]:5173", cors.checkOrigin("http://[::1]:5173"));
 		Assertions.assertEquals("http://localhost:5174", cors.checkOrigin("http://localhost:5174"));
 		Assertions.assertNull(cors.checkOrigin("https://example.com"));
+	}
+
+	@Test
+	void permiteOrigenesConfiguradosSeparadosPorComas() {
+		var request = new MockHttpServletRequest();
+		request.setRequestURI("/api/temas");
+		CorsConfiguration cors = corsConfigurationSource.getCorsConfiguration(request);
+
+		Assertions.assertEquals(
+				"https://repaso-claro.vercel.app",
+				cors.checkOrigin("https://repaso-claro.vercel.app")
+		);
+		Assertions.assertEquals(
+				"https://preview.repaso-claro.example",
+				cors.checkOrigin("https://preview.repaso-claro.example")
+		);
+		Assertions.assertNull(cors.checkOrigin("https://not-allowed.example"));
+	}
+
+	@Test
+	void permitePreflightDesdeElFrontendPublicado() throws Exception {
+		mockMvc.perform(options("/api/cursos")
+						.header("Origin", "https://repaso-claro.vercel.app")
+						.header("Access-Control-Request-Method", "GET"))
+				.andExpect(status().isOk())
+				.andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+						.header().string(
+								"Access-Control-Allow-Origin",
+								"https://repaso-claro.vercel.app"
+						));
 	}
 
 	@Test
