@@ -209,7 +209,9 @@ function App() {
       </header>
 
       <div className="holiday-banner">
-        <span aria-hidden="true">✨</span> ¡Felices fiestas! Un repaso a la vez. <span aria-hidden="true">🎄</span>
+        <span aria-hidden="true">🎅</span>
+        <span className="holiday-banner-text">❄ ¡Felices fiestas! Un repaso a la vez. ❄</span>
+        <span className="holiday-figures" aria-hidden="true">🦌 🧝 ⛄</span>
       </div>
 
       {error && <div className="notice error-notice" role="alert">{error}</div>}

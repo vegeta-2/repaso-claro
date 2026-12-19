@@ -21,9 +21,19 @@ button { cursor: pointer; }
 
 .app-shell { max-width: 1190px; min-width: 0; margin: 0 auto; padding: 0 34px 32px; }
 .topbar { position: relative; height: 74px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e8ece6; }
-.topbar::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 3px; background: linear-gradient(90deg, #2f725b 0 38%, #b64040 38% 68%, #d2a84d 68% 82%, #2f725b 82%); content: ''; }
-.holiday-banner { margin: 12px 0 0; padding: 9px 12px; border: 1px solid #e7d8c2; border-radius: 9px; color: #773d36; background: linear-gradient(100deg, #edf5ef, #fff8e9 52%, #fff0ef); font-size: 12px; font-weight: 700; text-align: center; }
-.holiday-banner span { margin: 0 5px; }
+.topbar::after { position: absolute; z-index: 1; right: 0; bottom: -6px; left: 0; height: 12px; background-image: radial-gradient(circle at 6px 6px, #ed5555 0 3px, transparent 4px), radial-gradient(circle at 18px 6px, #f5cd5b 0 3px, transparent 4px), radial-gradient(circle at 30px 6px, #58b878 0 3px, transparent 4px), radial-gradient(circle at 42px 6px, #68aee8 0 3px, transparent 4px); background-size: 48px 12px; content: ''; filter: drop-shadow(0 1px 2px #8e6550); animation: holiday-lights 1.8s ease-in-out infinite alternate; }
+.holiday-banner { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px 12px; margin: 15px 0 0; padding: 9px 12px; border: 1px solid #e7d8c2; border-radius: 9px; color: #773d36; background: linear-gradient(100deg, #edf5ef, #fff8e9 52%, #fff0ef); font-size: 12px; font-weight: 700; text-align: center; }
+.holiday-banner > span:not(.holiday-banner-text) { display: inline-block; font-size: 22px; animation: holiday-bob 1.5s ease-in-out infinite alternate; }
+.holiday-banner > span:nth-child(3) { animation-delay: .35s; }
+.holiday-banner-text { white-space: nowrap; }
+.holiday-figures { word-spacing: 3px; }
+body::before, body::after { position: fixed; z-index: 15; inset: 0; pointer-events: none; content: ''; background-repeat: repeat; animation-timing-function: linear; animation-iteration-count: infinite; }
+body::before { opacity: .7; background-image: radial-gradient(2.5px 2.5px at 12% 18%, #b9cfdf 98%, transparent), radial-gradient(3px 3px at 58% 72%, #c4d6e3 98%, transparent), radial-gradient(2px 2px at 86% 34%, #b6cbda 98%, transparent); background-size: 100% 270px, 100% 340px, 100% 220px; animation-name: snow-fall; animation-duration: 11s; }
+body::after { opacity: .52; background-image: radial-gradient(4px 4px at 28% 62%, #d6e3ec 98%, transparent), radial-gradient(3.5px 3.5px at 76% 12%, #ccdae5 98%, transparent); background-size: 100% 390px, 100% 300px; animation-name: snow-fall-slow; animation-duration: 19s; }
+@keyframes snow-fall { to { background-position: 0 270px, 0 340px, 0 220px; } }
+@keyframes snow-fall-slow { to { background-position: 0 390px, 0 300px; } }
+@keyframes holiday-lights { to { opacity: .65; filter: drop-shadow(0 0 5px #f4c968); } }
+@keyframes holiday-bob { to { transform: translateY(-4px) rotate(-4deg); } }
 .main-nav { display: flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 22px; }
 .nav-link { padding: 9px 12px; border-radius: 8px; color: #6b786f; text-decoration: none; font-size: 12px; font-weight: 700; }
 .nav-link:hover, .nav-link.active { color: #2f725b; background: #edf5ef; }
@@ -657,8 +667,20 @@ html[data-theme='oscuro'] .holiday-banner {
   background: linear-gradient(100deg, #213329, #352f20 52%, #382421);
 }
 
+html[data-theme='oscuro'] body::before {
+  opacity: .9;
+}
+
+html[data-theme='oscuro'] body::after {
+  opacity: .75;
+}
+
 html[data-theme='oscuro'] .review-marker.planned {
   fill: #1b2720;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before, body::after, .holiday-banner > span, .topbar::after { animation: none; }
 }
 
 @media (max-width: 420px) {
