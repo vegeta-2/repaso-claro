@@ -3,7 +3,9 @@ package com.avance1DWI.backend.service;
 import com.avance1DWI.backend.dto.ActividadEstadoRequest;
 import com.avance1DWI.backend.dto.ActividadRequest;
 import com.avance1DWI.backend.dto.ActividadResponse;
+import com.avance1DWI.backend.dto.HorarioActividadRequest;
 import com.avance1DWI.backend.dto.MoverActividadRequest;
+import com.avance1DWI.backend.dto.OrganizarHorariosRequest;
 import com.avance1DWI.backend.dto.OrdenActividadesRequest;
 import com.avance1DWI.backend.dto.SerieActividadRequest;
 import com.avance1DWI.backend.dto.SerieActividadResponse;
@@ -18,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -50,12 +53,19 @@ public class ActividadService {
         validarHorario(request.horaInicio(), request.duracionMinutos());
         List<Actividad> delDia = actividadRepository
                 .findAllByFechaProgramadaOrderByOrdenAscIdAsc(request.fechaProgramada());
+        LocalTime horaInicio = siguienteHorarioLibre(delDia, request.horaInicio(), request.duracionMinutos());
+        if (horaInicio == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "No queda un horario libre para esa duración. Elige otra hora o reduce la duración."
+            );
+        }
         Actividad actividad = new Actividad(
                 request.nombre().trim(),
                 limpiar(request.detalle()),
                 request.fechaProgramada(),
                 siguienteOrden(delDia),
-                request.horaInicio(),
+                horaInicio,
                 request.duracionMinutos(),
                 request.prioridad()
         );
@@ -65,7 +75,10 @@ public class ActividadService {
     @Transactional
     public SerieActividadResponse crearSerie(SerieActividadRequest request) {
         validarSerie(request);
-        SerieActividad serie = serieRepository.save(crearSerie(request, diasSemanaNormalizados(request)));
+        LocalTime horaInicio = siguienteHorarioLibreParaSerie(request, null);
+        SerieActividad serie = serieRepository.save(
+                crearSerie(request, diasSemanaNormalizados(request), horaInicio)
+        );
         generarOcurrencias(serie, LocalDate.now());
         return convertir(serie);
     }
@@ -82,10 +95,11 @@ public class ActividadService {
         if (!serie.isActiva()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Esta repetición ya fue cancelada.");
         }
+        LocalTime horaInicio = siguienteHorarioLibreParaSerie(request, id);
         serie.actualizar(
                 request.nombre().trim(),
                 limpiar(request.detalle()),
-                request.horaInicio(),
+                horaInicio,
                 request.duracionMinutos(),
                 request.prioridad(),
                 request.fechaInicio(),
@@ -164,6 +178,49 @@ public class ActividadService {
     }
 
     @Transactional
+    public List<ActividadResponse> organizarHorarios(OrganizarHorariosRequest request) {
+        List<Actividad> delDia = actividadRepository
+                .findAllByFechaProgramadaOrderByOrdenAscIdAsc(request.fecha());
+        List<Actividad> pendientes = delDia.stream().filter(actividad -> !actividad.isCompletada()).toList();
+        Set<Long> idsPendientes = pendientes.stream().map(Actividad::getId).collect(Collectors.toSet());
+        Set<Long> idsSolicitados = request.horarios().stream()
+                .map(horario -> horario.id())
+                .collect(Collectors.toSet());
+        if (idsSolicitados.size() != request.horarios().size() || !idsSolicitados.equals(idsPendientes)) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La agenda cambió. Actualízala antes de ajustar los horarios."
+            );
+        }
+
+        Map<Long, LocalTime> horasPorId = request.horarios().stream()
+                .collect(Collectors.toMap(horario -> horario.id(), horario -> horario.horaInicio()));
+        List<Actividad> ordenadasPorHora = pendientes.stream()
+                .sorted(Comparator.comparing(actividad -> horasPorId.get(actividad.getId())))
+                .toList();
+        for (int indice = 0; indice < ordenadasPorHora.size(); indice++) {
+            Actividad actividad = ordenadasPorHora.get(indice);
+            LocalTime horaInicio = horasPorId.get(actividad.getId());
+            validarHorario(horaInicio, actividad.getDuracionMinutos());
+            int fin = horaInicio.toSecondOfDay() / 60 + actividad.getDuracionMinutos();
+            for (int siguiente = indice + 1; siguiente < ordenadasPorHora.size(); siguiente++) {
+                Actividad proxima = ordenadasPorHora.get(siguiente);
+                int inicioProxima = horasPorId.get(proxima.getId()).toSecondOfDay() / 60;
+                if (inicioProxima >= fin) break;
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Los horarios todavía se cruzan. Actualiza la agenda e inténtalo otra vez."
+                );
+            }
+        }
+
+        pendientes.forEach(actividad ->
+                actividad.actualizarHoraInicio(horasPorId.get(actividad.getId()))
+        );
+        return actividadRepository.saveAll(pendientes).stream().map(this::convertir).toList();
+    }
+
+    @Transactional
     public ActividadResponse actualizarEstado(Long id, ActividadEstadoRequest request) {
         Actividad actividad = actividadRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No se encontró la actividad."));
@@ -225,17 +282,88 @@ public class ActividadService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No se encontró la repetición."));
     }
 
-    private SerieActividad crearSerie(SerieActividadRequest request, String diasSemana) {
+    private SerieActividad crearSerie(
+            SerieActividadRequest request,
+            String diasSemana,
+            LocalTime horaInicio
+    ) {
         return new SerieActividad(
                 request.nombre().trim(),
                 limpiar(request.detalle()),
-                request.horaInicio(),
+                horaInicio,
                 request.duracionMinutos(),
                 request.prioridad(),
                 request.fechaInicio(),
                 request.fechaFin(),
                 request.frecuencia(),
                 diasSemana
+        );
+    }
+
+    private LocalTime siguienteHorarioLibre(
+            List<Actividad> actividades,
+            LocalTime horaPreferida,
+            int duracionMinutos
+    ) {
+        int inicioPreferido = horaPreferida.toSecondOfDay() / 60;
+        for (int inicio = inicioPreferido; inicio + duracionMinutos <= 1440;) {
+            int inicioPropuesto = inicio;
+            int finPropuesto = inicioPropuesto + duracionMinutos;
+            boolean ocupado = actividades.stream()
+                    .filter(actividad -> !actividad.isCompletada())
+                    .anyMatch(actividad -> {
+                        int inicioExistente = actividad.getHoraInicio().toSecondOfDay() / 60;
+                        int finExistente = inicioExistente + actividad.getDuracionMinutos();
+                        return inicioPropuesto < finExistente && finPropuesto > inicioExistente;
+                    });
+            if (!ocupado) return LocalTime.of(inicio / 60, inicio % 60);
+            inicio = ((inicio / 15) + 1) * 15;
+        }
+        return null;
+    }
+
+    private LocalTime siguienteHorarioLibreParaSerie(SerieActividadRequest request, Long serieId) {
+        LocalDate inicio = request.fechaInicio().isAfter(LocalDate.now())
+                ? request.fechaInicio()
+                : LocalDate.now();
+        List<LocalDate> fechas = new ArrayList<>();
+        Set<Integer> diasElegidos = request.frecuencia() == FrecuenciaActividad.SEMANAL
+                ? Set.copyOf(request.diasSemana())
+                : Set.of();
+        for (LocalDate fecha = inicio; !fecha.isAfter(request.fechaFin()); fecha = fecha.plusDays(1)) {
+            if (request.frecuencia() == FrecuenciaActividad.DIARIA
+                    || diasElegidos.contains(fecha.getDayOfWeek().getValue())) {
+                fechas.add(fecha);
+            }
+        }
+        if (fechas.isEmpty()) return request.horaInicio();
+
+        List<Actividad> existentes = actividadRepository
+                .findAllByFechaProgramadaBetweenOrderByFechaProgramadaAscOrdenAscIdAsc(inicio, request.fechaFin());
+        Map<LocalDate, List<Actividad>> porFecha = existentes.stream().collect(Collectors.groupingBy(
+                Actividad::getFechaProgramada
+        ));
+        int inicioPreferido = request.horaInicio().toSecondOfDay() / 60;
+        for (int inicioMinutos = inicioPreferido;
+             inicioMinutos + request.duracionMinutos() <= 1440;) {
+            int inicioPropuesto = inicioMinutos;
+            int finPropuesto = inicioPropuesto + request.duracionMinutos();
+            boolean ocupado = fechas.stream().anyMatch(fecha -> porFecha
+                    .getOrDefault(fecha, List.of())
+                    .stream()
+                    .filter(actividad -> !actividad.isCompletada())
+                    .filter(actividad -> serieId == null || !serieId.equals(actividad.getSerieId()))
+                    .anyMatch(actividad -> {
+                        int inicioExistente = actividad.getHoraInicio().toSecondOfDay() / 60;
+                        int finExistente = inicioExistente + actividad.getDuracionMinutos();
+                        return inicioPropuesto < finExistente && finPropuesto > inicioExistente;
+                    }));
+            if (!ocupado) return LocalTime.of(inicioMinutos / 60, inicioMinutos % 60);
+            inicioMinutos = ((inicioMinutos / 15) + 1) * 15;
+        }
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "No hay una hora libre que sirva para todos los días de esta repetición."
         );
     }
 
@@ -254,7 +382,7 @@ public class ActividadService {
         }
     }
 
-    private void validarHorario(java.time.LocalTime hora, int duracion) {
+    private void validarHorario(LocalTime hora, int duracion) {
         if (duracion < 5 || duracion > 1440 || hora.toSecondOfDay() / 60 + duracion > 1440) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,

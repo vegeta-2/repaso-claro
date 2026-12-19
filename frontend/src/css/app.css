@@ -131,6 +131,8 @@ input::placeholder, textarea::placeholder { color: #a4ada7; }
 .progress-track { height: 8px; overflow: hidden; border-radius: 10px; background: #e4ebe4; }
 .progress-track span { display: block; height: 100%; border-radius: inherit; background: #5e9871; transition: width .2s ease; }
 .agenda-warning { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid #f1d59d; border-radius: 7px; color: #765a24; background: #fff9e9; font-size: 11px; line-height: 1.4; }
+.agenda-warning .button { justify-self: start; }
+.activity-time-help { margin: -3px 0 0; color: #718076; font-size: 11px; line-height: 1.5; }
 .activity-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 5px; max-width: 100%; }
 .activity-actions label { display: flex; align-items: center; gap: 5px; color: #7d8980; font-size: 9px; }
 .activity-actions input { max-width: 130px; padding: 5px; font-size: 10px; }

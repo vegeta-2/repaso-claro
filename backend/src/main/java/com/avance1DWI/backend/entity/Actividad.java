@@ -84,6 +84,10 @@ public class Actividad {
         this.orden = nuevoOrden;
     }
 
+    public void actualizarHoraInicio(LocalTime horaInicio) {
+        this.horaInicio = horaInicio;
+    }
+
     public void setSerie(Long serieId, LocalDate fechaOcurrencia) {
         this.serieId = serieId;
         this.fechaOcurrencia = fechaOcurrencia;

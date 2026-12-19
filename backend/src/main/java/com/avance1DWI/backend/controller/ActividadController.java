@@ -5,6 +5,7 @@ import com.avance1DWI.backend.dto.ActividadRequest;
 import com.avance1DWI.backend.dto.ActividadResponse;
 import com.avance1DWI.backend.dto.OrdenActividadesRequest;
 import com.avance1DWI.backend.dto.MoverActividadRequest;
+import com.avance1DWI.backend.dto.OrganizarHorariosRequest;
 import com.avance1DWI.backend.dto.SerieActividadRequest;
 import com.avance1DWI.backend.dto.SerieActividadResponse;
 import com.avance1DWI.backend.service.ActividadService;
@@ -67,6 +68,11 @@ public class ActividadController {
     @PutMapping("/orden")
     public List<ActividadResponse> reordenar(@Valid @RequestBody OrdenActividadesRequest request) {
         return actividadService.reordenar(request);
+    }
+
+    @PutMapping("/horarios")
+    public List<ActividadResponse> organizarHorarios(@Valid @RequestBody OrganizarHorariosRequest request) {
+        return actividadService.organizarHorarios(request);
     }
 
     @PutMapping("/{id}/estado")

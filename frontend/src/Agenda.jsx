@@ -7,13 +7,19 @@ import {
   crearSerieActividad,
   eliminarActividad,
   listarActividades,
+  organizarHorarios,
   moverActividadAFecha,
   obtenerSerieActividad,
   reordenarActividades,
 } from './repasosApi'
 import { fechaClave } from './recordatorios'
 import { moverActividad as moverEnLista } from './ordenActividades'
-import { calcularProgreso, encontrarCruces } from './progresoDia'
+import {
+  calcularHorariosSinCruces,
+  calcularProgreso,
+  encontrarCruces,
+  encontrarSiguienteHorarioLibre,
+} from './progresoDia'
 import { mensajeErrorVoz, obtenerReconocimientoVoz, textoReconocido } from './vozActividad'
 
 const DIAS_SEMANA = [
@@ -203,41 +209,78 @@ export default function Agenda({
     setError('')
     setAviso('')
     try {
+      const horarioDisponible = serieEditandoId === null
+        ? encontrarSiguienteHorarioLibre(actividades, horaInicio, Number(duracionMinutos))
+        : horaInicio
+      if (!horarioDisponible) {
+        throw new Error('No queda un horario libre para esa duración. Elige otra hora o reduce la duración.')
+      }
+
       const datosBase = {
         nombre: nuevoNombre,
         detalle: nuevoDetalle,
-        horaInicio,
+        horaInicio: horarioDisponible,
         duracionMinutos: Number(duracionMinutos),
         prioridad,
       }
 
       if (serieEditandoId !== null) {
-        await actualizarSerieActividad(serieEditandoId, {
+        const serie = await actualizarSerieActividad(serieEditandoId, {
           ...datosBase,
           fechaInicio,
           fechaFin,
           frecuencia,
           diasSemana: frecuencia === 'SEMANAL' ? diasSemana : [],
         })
-        setAviso('Se actualizaron las actividades pendientes de esta repetición.')
+        const horaGuardada = serie.horaInicio?.slice(0, 5) || horarioDisponible
+        setAviso(horaGuardada === horaInicio
+          ? 'Se actualizaron las actividades pendientes de esta repetición.'
+          : `La hora estaba ocupada. La repetición se ajustó a las ${horaGuardada}.`)
       } else if (frecuencia !== 'NINGUNA') {
-        await crearSerieActividad({
+        const serie = await crearSerieActividad({
           ...datosBase,
           fechaInicio: fecha,
           fechaFin,
           frecuencia,
           diasSemana: frecuencia === 'SEMANAL' ? diasSemana : [],
         })
-        setAviso('Se creó la repetición y se agregaron sus actividades.')
+        const horaGuardada = serie.horaInicio?.slice(0, 5) || horarioDisponible
+        setAviso(horaGuardada === horaInicio
+          ? 'Se creó la repetición y se agregaron sus actividades.'
+          : `La hora estaba ocupada. La repetición empieza a las ${horaGuardada}.`)
       } else {
-        await crearActividad({
+        const actividad = await crearActividad({
           ...datosBase,
           fechaProgramada: fecha,
         })
-        setAviso('Actividad agregada a este día.')
+        const horaGuardada = actividad.horaInicio?.slice(0, 5) || horarioDisponible
+        setAviso(horaGuardada === horaInicio
+          ? 'Actividad agregada a este día.'
+          : `La hora estaba ocupada. La actividad se programó a las ${horaGuardada}.`)
       }
       limpiarFormulario()
       setMostrarFormulario(false)
+      await actualizarLista()
+    } catch (fallo) {
+      setError(fallo.message)
+    } finally {
+      setGuardando(false)
+    }
+  }
+
+  async function ajustarHorarios() {
+    const horarios = calcularHorariosSinCruces(actividades)
+    if (!horarios) {
+      setError('No caben todas las actividades pendientes antes de medianoche.')
+      return
+    }
+
+    setGuardando(true)
+    setError('')
+    setAviso('')
+    try {
+      await organizarHorarios(fecha, horarios)
+      setAviso('Ajusté las horas para que las actividades no se crucen.')
       await actualizarLista()
     } catch (fallo) {
       setError(fallo.message)
@@ -374,10 +417,14 @@ export default function Agenda({
         </div>
         <button
           className="button button-outline"
+          disabled={cargando || guardando}
           onClick={() => {
             if (mostrarFormulario) {
               detenerDictado()
               limpiarFormulario()
+            } else {
+              const horaSugerida = encontrarSiguienteHorarioLibre(actividades, '09:00', Number(duracionMinutos))
+              if (horaSugerida) setHoraInicio(horaSugerida)
             }
             setMostrarFormulario(!mostrarFormulario)
           }}
@@ -480,6 +527,9 @@ export default function Agenda({
               </select>
             </label>
           </div>
+          {serieEditandoId === null && (
+            <p className="activity-time-help">La app propone la primera hora libre. Si eliges una hora ocupada, moverá la actividad al siguiente espacio libre.</p>
+          )}
           <label>
             Repetición
             <select
@@ -588,6 +638,9 @@ export default function Agenda({
                 {primera.nombre} y {segunda.nombre}
               </span>
             ))}
+            <button className="button button-outline" disabled={guardando} onClick={() => void ajustarHorarios()} type="button">
+              Ajustar horarios
+            </button>
           </div>
         )}
         {cargando ? <p className="agenda-empty">Cargando actividades…</p> : actividades.length === 0 ? (

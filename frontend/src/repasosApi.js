@@ -97,6 +97,10 @@ export const moverActividadAFecha = (id, fechaProgramada) => pedir(`/api/activid
   method: 'PUT',
   body: JSON.stringify({ fechaProgramada }),
 })
+export const organizarHorarios = (fecha, horarios) => pedir('/api/actividades/horarios', {
+  method: 'PUT',
+  body: JSON.stringify({ fecha, horarios }),
+})
 export const cambiarEstadoActividad = (id, completada) => pedir(`/api/actividades/${id}/estado`, {
   method: 'PUT',
   body: JSON.stringify({ completada }),

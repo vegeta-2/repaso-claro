@@ -3,6 +3,8 @@ package com.avance1DWI.backend.service;
 import com.avance1DWI.backend.dto.ActividadEstadoRequest;
 import com.avance1DWI.backend.dto.ActividadRequest;
 import com.avance1DWI.backend.dto.MoverActividadRequest;
+import com.avance1DWI.backend.dto.HorarioActividadRequest;
+import com.avance1DWI.backend.dto.OrganizarHorariosRequest;
 import com.avance1DWI.backend.dto.OrdenActividadesRequest;
 import com.avance1DWI.backend.dto.SerieActividadRequest;
 import com.avance1DWI.backend.entity.Actividad;
@@ -54,7 +56,7 @@ class ActividadServiceTest {
         when(actividadRepository.save(any(Actividad.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
 
         var actividad = service.crear(new ActividadRequest(
-                "Leer capítulo 2", "Páginas 10 a 20", fecha, LocalTime.of(9, 30), 45, PrioridadActividad.ALTA
+                "Leer capítulo 2", "Páginas 10 a 20", fecha, LocalTime.of(9, 0), 45, PrioridadActividad.ALTA
         ));
 
         assertEquals("Leer capítulo 2", actividad.nombre());
@@ -137,6 +139,51 @@ class ActividadServiceTest {
     }
 
     @Test
+    void organizaLosHorariosPendientesSinMoverLasActividadesHechas() {
+        LocalDate fecha = LocalDate.now();
+        Actividad primera = actividad("Limpiar", fecha, 0);
+        Actividad segunda = actividad("Bañarse", fecha, 1);
+        Actividad completada = actividad("Desayunar", fecha, 2);
+        completada.setCompletada(true);
+        setId(primera, 11L);
+        setId(segunda, 12L);
+        setId(completada, 13L);
+        when(actividadRepository.findAllByFechaProgramadaOrderByOrdenAscIdAsc(fecha))
+                .thenReturn(List.of(primera, segunda, completada));
+        when(actividadRepository.saveAll(anyList())).thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        var respuesta = service.organizarHorarios(new OrganizarHorariosRequest(fecha, List.of(
+                new HorarioActividadRequest(11L, LocalTime.of(9, 0)),
+                new HorarioActividadRequest(12L, LocalTime.of(10, 0))
+        )));
+
+        assertEquals(LocalTime.of(9, 0), respuesta.get(0).horaInicio());
+        assertEquals(LocalTime.of(10, 0), respuesta.get(1).horaInicio());
+        assertEquals(LocalTime.of(9, 0), completada.getHoraInicio());
+        verify(actividadRepository).saveAll(List.of(primera, segunda));
+    }
+
+    @Test
+    void rechazaUnPlanDeHorariosQueTodaviaSeCruza() {
+        LocalDate fecha = LocalDate.now();
+        Actividad primera = actividad("Primera", fecha, 0);
+        Actividad segunda = actividad("Segunda", fecha, 1);
+        setId(primera, 11L);
+        setId(segunda, 12L);
+        when(actividadRepository.findAllByFechaProgramadaOrderByOrdenAscIdAsc(fecha))
+                .thenReturn(List.of(primera, segunda));
+
+        ResponseStatusException error = assertThrows(ResponseStatusException.class, () ->
+                service.organizarHorarios(new OrganizarHorariosRequest(fecha, List.of(
+                        new HorarioActividadRequest(11L, LocalTime.of(9, 0)),
+                        new HorarioActividadRequest(12L, LocalTime.of(9, 15))
+                ))));
+
+        assertEquals(409, error.getStatusCode().value());
+        verify(actividadRepository, never()).saveAll(anyList());
+    }
+
+    @Test
     void creaOcurrenciasDiariasEnElRangoElegido() {
         LocalDate inicio = LocalDate.now().plusDays(1);
         LocalDate fin = inicio.plusDays(2);
@@ -160,6 +207,34 @@ class ActividadServiceTest {
             return generadas.size() == 3
                     && generadas.stream().allMatch(item -> item.getSerieId().equals(7L))
                     && generadas.stream().map(Actividad::getFechaProgramada).distinct().count() == 3;
+        }));
+    }
+
+    @Test
+    void eligeUnaHoraLibreComunParaUnaRepeticion() {
+        LocalDate inicio = LocalDate.now().plusDays(1);
+        LocalDate fin = inicio.plusDays(1);
+        when(serieRepository.save(any(SerieActividad.class))).thenAnswer(invocacion -> {
+            SerieActividad serie = invocacion.getArgument(0);
+            setId(serie, 17L);
+            return serie;
+        });
+        Actividad primeraFecha = actividad("Primera fecha", inicio, 0, 60);
+        Actividad segundaFecha = actividad("Segunda fecha", fin, 0, 60);
+        when(actividadRepository.findAllByFechaProgramadaBetweenOrderByFechaProgramadaAscOrdenAscIdAsc(inicio, fin))
+                .thenReturn(List.of(primeraFecha, segundaFecha));
+        when(actividadRepository.findAllBySerieIdAndFechaOcurrenciaBetween(17L, inicio, fin)).thenReturn(List.of());
+
+        var response = service.crearSerie(new SerieActividadRequest(
+                "Lectura", null, LocalTime.of(9, 0), 60, PrioridadActividad.MEDIA,
+                inicio, fin, FrecuenciaActividad.DIARIA, List.of()
+        ));
+
+        assertEquals(LocalTime.of(10, 0), response.horaInicio());
+        verify(actividadRepository).saveAll(argThat(actividades -> {
+            List<Actividad> generadas = (List<Actividad>) actividades;
+            return generadas.size() == 2
+                    && generadas.stream().allMatch(item -> item.getHoraInicio().equals(LocalTime.of(10, 0)));
         }));
     }
 
@@ -265,6 +340,12 @@ class ActividadServiceTest {
 
     private Actividad actividad(String nombre, LocalDate fecha, int orden) {
         return new Actividad(nombre, null, fecha, orden, LocalTime.of(9, 0), 30, PrioridadActividad.MEDIA);
+    }
+
+    private Actividad actividad(String nombre, LocalDate fecha, int orden, int duracionMinutos) {
+        return new Actividad(
+                nombre, null, fecha, orden, LocalTime.of(9, 0), duracionMinutos, PrioridadActividad.MEDIA
+        );
     }
 
     private SerieActividad serie(LocalDate inicio, LocalDate fin) {
